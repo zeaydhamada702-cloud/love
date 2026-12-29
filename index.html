@@ -3,55 +3,77 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>بسملة — 10 ألعاب ونتائج مستقلة v36</title>
+  <title>بسملة — مركز الألعاب v37</title>
   <style>
-    :root{--bg:#11131a;--card:#1a1e2b;--card2:#242a3c;--acc:#ff4d79;--acc2:#7c5cff;--ok:#27c98a;--warn:#ffd166;--txt:#f5f7fb;--mut:#9aa3b8}
+    :root{
+      --bg:#0e1017;--card:#171b28;--card2:#21273a;--card3:#2b324a;
+      --acc:#ff4d79;--acc2:#7c5cff;--ok:#27c98a;--warn:#ffd166;
+      --txt:#f5f7fb;--mut:#9aa4bc;--line:rgba(255,255,255,.09)
+    }
     *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
-    body{margin:0;background:radial-gradient(circle at top,#261c3d 0%,var(--bg) 55%);color:var(--txt);padding:12px}
-    .box{max-width:640px;margin:auto;background:var(--card);padding:16px;border-radius:18px;border:1px solid rgba(255,255,255,.09)}
-    h2{margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;font-size:20px;gap:8px}
+    body{margin:0;background:radial-gradient(circle at top,#271d42 0%,var(--bg) 58%);color:var(--txt);padding:12px}
+    .box{max-width:680px;margin:auto;background:var(--card);padding:16px;border-radius:20px;border:1px solid var(--line);box-shadow:0 18px 45px rgba(0,0,0,.4)}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+    .title{font-size:20px;font-weight:900;margin:0}
+    .sub{font-size:12px;color:var(--mut)}
     .tools{display:flex;gap:6px;align-items:center}
-    .badge{font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,77,121,.18);color:#ff9ab3;white-space:nowrap}
+    .badge{font-size:12px;padding:5px 10px;border-radius:999px;background:rgba(255,77,121,.16);color:#ff9ab3;white-space:nowrap}
     .badge.ok{background:rgba(39,201,138,.18);color:var(--ok)}
-    input,select,button{width:100%;padding:10px 12px;margin:4px 0;border-radius:11px;border:0;font-size:14px}
-    input,select{background:var(--card2);color:var(--txt)}
-    button{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-weight:700;cursor:pointer}
-    button.sec{background:var(--card2);color:var(--txt);border:1px solid rgba(255,255,255,.1)}
-    button.mini{width:auto;padding:5px 10px;margin:0;font-size:12px}
-    button:disabled{opacity:.55;cursor:not-allowed}
-    .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:110px}
-    .scores{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
-    .sc{background:var(--card2);padding:10px;border-radius:12px;text-align:center}
-    .sc b{display:block;font-size:24px;margin-top:4px}
-    .board-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin:8px 0}
-    .stat-pill{background:var(--bg);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:7px 8px;font-size:12px;text-align:center}
-    .stat-pill span{display:block;color:var(--mut);font-size:11px}
-    .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:10px 0}
-    .tabs button{padding:8px 6px;margin:0;font-size:12px}.tabs button.active{outline:2px solid #fff}
-    .xo-board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-    .cell{aspect-ratio:1/1;font-size:32px;font-weight:900;background:var(--card2);border:1px solid rgba(255,255,255,.12);border-radius:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;margin:0}
+    input,select,button{width:100%;padding:10px 12px;border-radius:12px;border:0;font-size:14px}
+    input,select{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+    button{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-weight:800;cursor:pointer;transition:.15s transform}
+    button:active{transform:scale(.98)}
+    button.sec{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+    button.mini{width:auto;padding:6px 10px;font-size:12px}
+    button:disabled{opacity:.5;cursor:not-allowed}
+    .row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.row>*{flex:1;min-width:120px}
+    .scores{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+    .sc{background:var(--card2);border:1px solid var(--line);padding:12px;border-radius:14px;text-align:center}
+    .sc.lead{border-color:rgba(255,209,102,.55);box-shadow:0 0 0 1px rgba(255,209,102,.25)}
+    .sc b{display:block;font-size:28px;margin-top:4px;color:var(--warn)}
+    .cats{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px}
+    .cat-btn{width:auto;padding:7px 12px;font-size:12px;border-radius:999px}
+    .tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;margin-bottom:10px}
+    .tabs button{margin:0;padding:9px 8px;font-size:12px}
+    .tabs button.active{outline:2px solid #fff}
+    .stage{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+    .stage-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+    .stage-title{font-weight:900;font-size:16px}
+    .tag{font-size:11px;padding:3px 9px;border-radius:999px;background:var(--card3);color:var(--mut)}
+    .status{text-align:center;min-height:24px;color:var(--warn);font-weight:700;margin:8px 0}
+    .xo-board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:340px;margin:10px auto}
+    .cell{aspect-ratio:1/1;font-size:34px;font-weight:900;background:var(--card);border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0}
     .cell.x{color:#ff5c8a}.cell.o{color:#5ce1e6}
-    .status{text-align:center;min-height:24px;color:var(--warn);font-weight:700;margin:6px 0}
     .num-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
     .color-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
-    .cbtn{padding:18px 8px;font-size:16px}
+    .cbtn{padding:16px 6px;font-size:14px}
+    .seq-box{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+    .chip{padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--card);border:1px solid var(--line)}
+    details.board-wrap{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:12px}
+    details.board-wrap summary{cursor:pointer;font-weight:800;font-size:14px}
+    .board-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px;margin-top:10px}
+    .stat-pill{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;text-align:center}
+    .stat-pill span{display:block;color:var(--mut);font-size:11px}
     .reacts{display:flex;gap:6px;justify-content:center;margin:6px 0;flex-wrap:wrap}
-    .reacts button{width:auto;padding:6px 10px;margin:0;font-size:16px}
+    .reacts button{width:auto;padding:6px 11px;margin:0;font-size:16px}
     .typing{font-size:12px;color:var(--mut);min-height:18px;margin-top:4px}
-    #chat{height:170px;overflow:auto;background:var(--bg);padding:10px;border-radius:12px;margin:6px 0;display:flex;flex-direction:column;gap:6px}
-    .msg{background:var(--card2);padding:7px 10px;border-radius:10px;font-size:14px;word-break:break-word}
+    #chat{height:175px;overflow:auto;background:var(--bg);border:1px solid var(--line);padding:10px;border-radius:12px;margin:6px 0;display:flex;flex-direction:column;gap:6px}
+    .msg{background:var(--card2);padding:8px 10px;border-radius:10px;font-size:14px;word-break:break-word}
     .hide{display:none}
   </style>
 </head>
 <body>
 <div class="box">
-  <h2>
-    <span>لعبة بسملة — 10 ألعاب</span>
+  <div class="top">
+    <div>
+      <h1 class="title">لعبة بسملة</h1>
+      <div class="sub">10 ألعاب منظمة • نتائج مستقلة • دردشة مباشرة</div>
+    </div>
     <div class="tools">
       <button id="muteBtn" class="sec mini" type="button">🔊 صوت</button>
       <span id="st" class="badge">غير متصل</span>
     </div>
-  </h2>
+  </div>
 
   <div class="row">
     <input id="name" placeholder="اسمك (زياد / بسملة)">
@@ -73,116 +95,116 @@
 
   <div id="panel" class="hide">
     <div class="scores">
-      <div class="sc"><div id="n1">😎 لاعب 1</div><b id="total1">0</b></div>
-      <div class="sc"><div id="n2">🦋 لاعب 2</div><b id="total2">0</b></div>
+      <div class="sc" id="card1"><div id="n1">😎 لاعب 1</div><b id="total1">0</b></div>
+      <div class="sc" id="card2"><div id="n2">🦋 لاعب 2</div><b id="total2">0</b></div>
     </div>
-
-    <div class="board-grid" id="gameScoresGrid"></div>
     <div class="status" id="lastWin">آخر فائز: —</div>
 
-    <div class="tabs">
-      <button data-tab="xo" class="active" type="button">1. XO</button>
-      <button data-tab="rps" class="sec" type="button">2. حجر/ورقة</button>
-      <button data-tab="math" class="sec" type="button">3. أرقام</button>
-      <button data-tab="tf" class="sec" type="button">4. صح/غلط</button>
-      <button data-tab="guess" class="sec" type="button">5. تخمين</button>
-      <button data-tab="tap" class="sec" type="button">6. سرعة</button>
-      <button data-tab="sort" class="sec" type="button">7. ترتيب</button>
-      <button data-tab="mem" class="sec" type="button">8. ذاكرة</button>
-      <button data-tab="dice" class="sec" type="button">9. نرد</button>
-      <button data-tab="ask" class="sec" type="button">10. أسئلة</button>
+    <details class="board-wrap">
+      <summary>📊 تفاصيل نتائج كل لعبة (10 ألعاب)</summary>
+      <div class="board-grid" id="gameScoresGrid"></div>
+    </details>
+
+    <div class="cats">
+      <button class="cat-btn" data-cat="all" type="button">الكل</button>
+      <button class="cat-btn sec" data-cat="mind" type="button">تفكير</button>
+      <button class="cat-btn sec" data-cat="speed" type="button">سرعة</button>
+      <button class="cat-btn sec" data-cat="fun" type="button">حظ وأسئلة</button>
     </div>
 
-    <!-- 1. XO -->
-    <div id="g_xo">
-      <div class="status" id="xoStatus">دور X</div>
-      <div class="xo-board" id="board"></div>
-      <button id="xoRestart" class="sec" type="button">دور XO جديد</button>
-    </div>
+    <div class="tabs" id="tabsBar"></div>
 
-    <!-- 2. RPS -->
-    <div id="g_rps" class="hide" style="text-align:center">
-      <div class="status" id="rpsStatus">اختار حركتك</div>
-      <div class="row">
-        <button type="button" onclick="pickRPS('rock')">🪨 حجر</button>
-        <button type="button" onclick="pickRPS('paper')">📄 ورقة</button>
-        <button type="button" onclick="pickRPS('scissors')">✂️ مقص</button>
+    <div class="stage">
+      <div class="stage-head">
+        <div>
+          <span class="stage-title" id="stageTitle">XO</span>
+          <span class="tag" id="stageTag">تفكير</span>
+        </div>
+        <button id="restartCurrent" class="sec mini" type="button">↻ إعادة اللعبة دي</button>
       </div>
-      <button id="rpsReset" class="sec" type="button">جولة جديدة</button>
-    </div>
 
-    <!-- 3. Math -->
-    <div id="g_math" class="hide" style="text-align:center">
-      <h3 id="q" style="margin:8px 0">اضغط جولة جديدة</h3>
-      <button id="rnd" type="button">جولة جديدة</button>
-      <div id="opts" class="row" style="margin-top:8px"></div>
-      <div class="status" id="mathStatus"></div>
-    </div>
-
-    <!-- 4. TF -->
-    <div id="g_tf" class="hide" style="text-align:center">
-      <h3 id="tfQ" style="margin:8px 0">اضغط سؤال جديد</h3>
-      <button id="tfNew" type="button">سؤال جديد</button>
-      <div class="row" style="margin-top:8px">
-        <button type="button" onclick="pickTF(true)">✅ صح</button>
-        <button class="sec" type="button" onclick="pickTF(false)">❌ غلط</button>
+      <!-- 1. XO -->
+      <div id="g_xo">
+        <div class="status" id="xoStatus">دور X</div>
+        <div class="xo-board" id="board"></div>
       </div>
-      <div class="status" id="tfStatus"></div>
-    </div>
 
-    <!-- 5. Guess -->
-    <div id="g_guess" class="hide" style="text-align:center">
-      <div class="status" id="guessStatus">خمّن الرقم السري (1 - 10)</div>
-      <button id="guessNew" class="sec" type="button">رقم سري جديد</button>
-      <div class="num-grid" id="guessGrid"></div>
-    </div>
-
-    <!-- 6. Tap -->
-    <div id="g_tap" class="hide" style="text-align:center">
-      <div class="status" id="tapStatus">ابدأ جولة سرعة (5 ثواني)</div>
-      <div class="row">
-        <button id="tapStart" type="button">بدء جولة</button>
-        <button id="tapHit" class="sec" type="button">⚡ اضغط بسرعة!</button>
+      <!-- 2. RPS -->
+      <div id="g_rps" class="hide" style="text-align:center">
+        <div class="status" id="rpsStatus">اختار حركتك</div>
+        <div class="row">
+          <button type="button" onclick="pickRPS('rock')">🪨 حجر</button>
+          <button type="button" onclick="pickRPS('paper')">📄 ورقة</button>
+          <button type="button" onclick="pickRPS('scissors')">✂️ مقص</button>
+        </div>
       </div>
-    </div>
 
-    <!-- 7. Sort -->
-    <div id="g_sort" class="hide" style="text-align:center">
-      <div class="status" id="sortStatus">رتب الأرقام من الأصغر للأكبر</div>
-      <button id="sortNew" class="sec" type="button">أرقام جديدة</button>
-      <div class="row" id="sortGrid"></div>
-    </div>
-
-    <!-- 8. Memory -->
-    <div id="g_mem" class="hide" style="text-align:center">
-      <div class="status" id="memStatus">احفظ تسلسل الألوان وكرره</div>
-      <button id="memNew" class="sec" type="button">تسلسل جديد</button>
-      <div class="color-row">
-        <button class="cbtn" style="background:#e63946" type="button" onclick="pickMem('red')">أحمر</button>
-        <button class="cbtn" style="background:#2a9d8f" type="button" onclick="pickMem('green')">أخضر</button>
-        <button class="cbtn" style="background:#457b9d" type="button" onclick="pickMem('blue')">أزرق</button>
-        <button class="cbtn" style="background:#e9c46a;color:#111" type="button" onclick="pickMem('yellow')">أصفر</button>
+      <!-- 3. Math -->
+      <div id="g_math" class="hide" style="text-align:center">
+        <h3 id="q" style="margin:8px 0">اضغط إعادة اللعبة دي</h3>
+        <div id="opts" class="row"></div>
+        <div class="status" id="mathStatus"></div>
       </div>
-    </div>
 
-    <!-- 9. Dice -->
-    <div id="g_dice" class="hide" style="text-align:center">
-      <div class="status" id="diceStatus">ارمِ النرد واعرف مين الأعلى</div>
-      <div class="row">
+      <!-- 4. TF -->
+      <div id="g_tf" class="hide" style="text-align:center">
+        <h3 id="tfQ" style="margin:8px 0">اضغط إعادة اللعبة دي</h3>
+        <div class="row">
+          <button type="button" onclick="pickTF(true)">✅ صح</button>
+          <button class="sec" type="button" onclick="pickTF(false)">❌ غلط</button>
+        </div>
+        <div class="status" id="tfStatus"></div>
+      </div>
+
+      <!-- 5. Guess -->
+      <div id="g_guess" class="hide" style="text-align:center">
+        <div class="status" id="guessStatus">خمّن الرقم السري (1 - 10)</div>
+        <div class="num-grid" id="guessGrid"></div>
+      </div>
+
+      <!-- 6. Tap -->
+      <div id="g_tap" class="hide" style="text-align:center">
+        <div class="status" id="tapStatus">جاهز لسباق 5 ثواني</div>
+        <div class="row">
+          <button id="tapStart" type="button">ابدأ السباق</button>
+          <button id="tapHit" class="sec" type="button">⚡ اضغط الآن</button>
+        </div>
+      </div>
+
+      <!-- 7. Sort -->
+      <div id="g_sort" class="hide" style="text-align:center">
+        <div class="status" id="sortStatus">رتب الأرقام من الأصغر للأكبر</div>
+        <div class="seq-box" id="sortPicked"></div>
+        <div class="row" id="sortGrid"></div>
+      </div>
+
+      <!-- 8. Memory -->
+      <div id="g_mem" class="hide" style="text-align:center">
+        <div class="status" id="memStatus">احفظ تسلسل الألوان وكرره</div>
+        <div class="seq-box" id="memSeq"></div>
+        <div class="color-row">
+          <button class="cbtn" style="background:#e63946" type="button" onclick="pickMem('red')">أحمر</button>
+          <button class="cbtn" style="background:#2a9d8f" type="button" onclick="pickMem('green')">أخضر</button>
+          <button class="cbtn" style="background:#457b9d" type="button" onclick="pickMem('blue')">أزرق</button>
+          <button class="cbtn" style="background:#e9c46a;color:#111" type="button" onclick="pickMem('yellow')">أصفر</button>
+        </div>
+      </div>
+
+      <!-- 9. Dice -->
+      <div id="g_dice" class="hide" style="text-align:center">
+        <div class="status" id="diceStatus">ارمِ النرد واعرف مين الأعلى</div>
         <button id="diceRoll" type="button">🎲 رمي النرد</button>
-        <button id="diceReset" class="sec" type="button">جولة جديدة</button>
       </div>
-    </div>
 
-    <!-- 10. Ask -->
-    <div id="g_ask" class="hide" style="text-align:center">
-      <h3 id="askQ" style="margin:8px 0">اضغط سؤال بينكم</h3>
-      <button id="askNew" class="sec" type="button">سؤال جديد</button>
-      <div class="row" style="margin-top:8px">
-        <button type="button" onclick="voteAsk('A')">اختيار أ</button>
-        <button class="sec" type="button" onclick="voteAsk('B')">اختيار ب</button>
+      <!-- 10. Ask -->
+      <div id="g_ask" class="hide" style="text-align:center">
+        <h3 id="askQ" style="margin:8px 0">سؤال بينكم</h3>
+        <div class="row">
+          <button type="button" onclick="voteAsk('A')">اختيار أ</button>
+          <button class="sec" type="button" onclick="voteAsk('B')">اختيار ب</button>
+        </div>
+        <div class="status" id="askStatus"></div>
       </div>
-      <div class="status" id="askStatus"></div>
     </div>
 
     <div class="reacts">
@@ -208,12 +230,22 @@ const uid=localStorage.getItem("b_uid")||("u_"+Math.random().toString(36).slice(
 localStorage.setItem("b_uid",uid);
 
 const GAMES=[
-  ["xo","XO"],["rps","حجر/ورقة"],["math","أرقام"],["tf","صح/غلط"],["guess","تخمين"],
-  ["tap","سرعة"],["sort","ترتيب"],["mem","ذاكرة"],["dice","نرد"],["ask","أسئلة"]
+  {key:"xo",title:"1. XO",cat:"mind",tag:"تفكير"},
+  {key:"guess",title:"2. تخمين",cat:"mind",tag:"تفكير"},
+  {key:"sort",title:"3. ترتيب",cat:"mind",tag:"تفكير"},
+  {key:"mem",title:"4. ذاكرة",cat:"mind",tag:"تفكير"},
+  {key:"rps",title:"5. حجر/ورقة",cat:"speed",tag:"سرعة"},
+  {key:"math",title:"6. أرقام",cat:"speed",tag:"سرعة"},
+  {key:"tf",title:"7. صح/غلط",cat:"speed",tag:"سرعة"},
+  {key:"tap",title:"8. سرعة",cat:"speed",tag:"سرعة"},
+  {key:"dice",title:"9. نرد",cat:"fun",tag:"حظ"},
+  {key:"ask",title:"10. أسئلة",cat:"fun",tag:"توافق"}
 ];
 const TF_BANK=[
-  {q:"الشمس نجم وليست كوكب؟",a:true},{q:"المحيط الهادئ أصغر من الهندي؟",a:false},
-  {q:"السنة الكبيسة 366 يوم؟",a:true},{q:"الضوء أسرع من الصوت؟",a:true}
+  {q:"الشمس نجم وليست كوكب؟",a:true},
+  {q:"المحيط الهادئ أصغر من الهندي؟",a:false},
+  {q:"السنة الكبيسة 366 يوم؟",a:true},
+  {q:"الضوء أسرع من الصوت؟",a:true}
 ];
 const ASK_BANK=[
   {q:"خروجة أحلى: (أ) كافيه هادي ولا (ب) تمشية بالليل؟"},
@@ -221,8 +253,12 @@ const ASK_BANK=[
   {q:"مين أسرع في الزعل: (أ) أنا ولا (ب) أنت؟"}
 ];
 const COLORS=["red","green","blue","yellow"];
+const COLOR_AR={red:"أحمر",green:"أخضر",blue:"أزرق",yellow:"أصفر"};
 
-let room="",name="",avatar="😎",muted=false,roomData=null,timer=null,sending=false,lastMsgCount=0,typingTimeout=null,audioCtx=null,sortPick=[],memPick=[];
+let room="",name="",avatar="😎",muted=false,activeGame="xo",activeCat="all";
+let roomData=null,timer=null,tapInterval=null,sending=false,lastMsgCount=0,typingTimeout=null,audioCtx=null;
+let sortPick=[],memPick=[];
+
 const g=id=>document.getElementById(id);
 const url=p=>`${DB}/rooms/${encodeURIComponent(room)}${p}.json`;
 
@@ -253,6 +289,26 @@ function checkWinner(b){
 function esc(s){return String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));}
 function sortedPlayers(d){return Object.entries(d?.players||{}).sort((a,b)=>(a[1]?.joinedAt||0)-(b[1]?.joinedAt||0));}
 
+function buildTabs(){
+  const bar=g("tabsBar");
+  const list=GAMES.filter(item=>activeCat==="all"||item.cat===activeCat);
+  if(!list.some(x=>x.key===activeGame)&&list[0])activeGame=list[0].key;
+  bar.innerHTML=list.map(x=>`<button type="button" class="${x.key===activeGame?"active":"sec"}" onclick="selectGame('${x.key}')">${x.title}</button>`).join("");
+  const cur=GAMES.find(x=>x.key===activeGame)||GAMES[0];
+  g("stageTitle").textContent=cur.title;
+  g("stageTag").textContent=cur.tag;
+  GAMES.forEach(x=>g("g_"+x.key).classList.toggle("hide",x.key!==cur.key));
+}
+window.selectGame=k=>{activeGame=k;buildTabs();};
+
+document.querySelectorAll(".cat-btn").forEach(btn=>{
+  btn.onclick=()=>{
+    activeCat=btn.dataset.cat;
+    document.querySelectorAll(".cat-btn").forEach(b=>{b.classList.toggle("sec",b!==btn);});
+    buildTabs();
+  };
+});
+
 async function addGamePoint(gameKey,winnerUid,label){
   const fresh=await getRoom()||{};
   const gs=fresh.gameScores?.[gameKey]||{};
@@ -267,17 +323,18 @@ function renderScores(d){
   const players=sortedPlayers(d);
   const u1=players[0]?.[0], p1=players[0]?.[1]||{name:"لاعب 1",avatar:"😎"};
   const u2=players[1]?.[0], p2=players[1]?.[1]||{name:"لاعب 2",avatar:"🦋"};
-  g("n1").textContent=`${p1.avatar||"😎"} ${p1.name}`;
-  g("n2").textContent=`${p2.avatar||"🦋"} ${p2.name}`;
-
   const gs=d?.gameScores||{};
   let sum1=0,sum2=0,cards="";
-  GAMES.forEach(([key,title])=>{
-    const v1=u1?(gs[key]?.[u1]||0):0;
-    const v2=u2?(gs[key]?.[u2]||0):0;
+  GAMES.forEach(item=>{
+    const v1=u1?(gs[item.key]?.[u1]||0):0;
+    const v2=u2?(gs[item.key]?.[u2]||0):0;
     sum1+=v1; sum2+=v2;
-    cards+=`<div class="stat-pill"><span>${title}</span><b>${v1} - ${v2}</b></div>`;
+    cards+=`<div class="stat-pill"><span>${item.title}</span><b>${v1} - ${v2}</b></div>`;
   });
+  g("n1").textContent=`${sum1>sum2&&sum1>0?"👑 ":""}${p1.avatar||"😎"} ${p1.name}`;
+  g("n2").textContent=`${sum2>sum1&&sum2>0?"👑 ":""}${p2.avatar||"🦋"} ${p2.name}`;
+  g("card1").classList.toggle("lead",sum1>sum2&&sum1>0);
+  g("card2").classList.toggle("lead",sum2>sum1&&sum2>0);
   g("total1").textContent=sum1;
   g("total2").textContent=sum2;
   g("gameScoresGrid").innerHTML=cards;
@@ -288,20 +345,18 @@ function render(d){
   roomData=d||{};
   renderScores(roomData);
 
-  // 1. XO
   const xo=roomData.xo||{board:Array(9).fill(""),turn:"X",winner:null,roundId:1};
   const board=Array.from({length:9},(_,i)=>xo.board?.[i]||"");
   const win=xo.winner||checkWinner(board);
   g("xoStatus").textContent=win==="draw"?"تعادل!":win?`كسب ${win} 🎉`:`الدور على: ${xo.turn||"X"}`;
-  const boardEl=g("board"); boardEl.innerHTML="";
+  g("board").innerHTML="";
   board.forEach((val,i)=>{
     const btn=document.createElement("button"); btn.type="button";
     btn.className=`cell ${val==="X"?"x":val==="O"?"o":""}`;
     btn.textContent=val; btn.disabled=Boolean(win||val||sending); btn.onclick=()=>playXO(i);
-    boardEl.appendChild(btn);
+    g("board").appendChild(btn);
   });
 
-  // 2. RPS
   const rps=roomData.rps||{picks:{}};
   const picks=Object.entries(rps.picks||{});
   if(picks.length<2)g("rpsStatus").textContent=`تم اختيار ${picks.length} من 2`;
@@ -313,7 +368,6 @@ function render(d){
     g("rpsStatus").textContent=`${nA} ${map[mA]} × ${nB} ${map[mB]} — ${res}`;
   }
 
-  // 3. Math
   if(roomData.round){
     g("q").textContent=roomData.round.t;
     const locked=Boolean(roomData.round.w);
@@ -321,41 +375,38 @@ function render(d){
     g("mathStatus").textContent=roomData.round.w?`كسب: ${roomData.round.w} 🎉`:"";
   }
 
-  // 4. TF
   if(roomData.tf){g("tfQ").textContent=roomData.tf.q;g("tfStatus").textContent=roomData.tf.w?`كسب: ${roomData.tf.w} 🎉`:"";}
 
-  // 5. Guess
   const gg=roomData.guessGrid||{};
   g("guessStatus").textContent=gg.w?`الرقم كان ${gg.secret} — كسب: ${gg.w} 🎉`:"خمّن الرقم السري (1 - 10)";
   g("guessGrid").innerHTML=Array.from({length:10},(_,i)=>i+1).map(n=>`<button class="sec" type="button" ${gg.w?"disabled":""} onclick="pickGuess(${n})">${n}</button>`).join("");
 
-  // 6. Tap
   const tp=roomData.tap||{counts:{}};
   const entries=Object.entries(tp.counts||{});
-  const top=entries.sort((a,b)=>b[1]-a[1])[0];
-  g("tapStatus").textContent=entries.length?entries.map(([id,c])=>`${roomData.players?.[id]?.name||id}: ${c}`).join(" | ")+(tp.done&&top?` — الفائز: ${roomData.players?.[top[0]]?.name||""}`:""):"ابدأ جولة سرعة";
+  const top=[...entries].sort((a,b)=>b[1]-a[1])[0];
+  const left=tp.endsAt?Math.max(0,Math.ceil((tp.endsAt-Date.now())/1000)):0;
+  g("tapStatus").textContent=(tp.endsAt&&!tp.done?`⏱ ${left} ثانية | `:"")+
+    (entries.length?entries.map(([id,c])=>`${roomData.players?.[id]?.name||id}: ${c}`).join(" | "):"ابدأ سباق 5 ثواني")+
+    (tp.done&&top?` — الفائز: ${roomData.players?.[top[0]]?.name||""}`:"");
 
-  // 7. Sort
   const st=roomData.sortGame||{nums:[7,2,9,4]};
   g("sortStatus").textContent=st.w?`كسب الترتيب: ${st.w} 🎉`:"رتب الأرقام من الأصغر للأكبر";
-  g("sortGrid").innerHTML=(st.nums||[]).map(n=>`<button class="sec" type="button" onclick="pickSort(${n})">${n}</button>`).join("");
+  g("sortPicked").innerHTML=sortPick.map(n=>`<span class="chip">${n}</span>`).join("");
+  g("sortGrid").innerHTML=(st.nums||[]).map(n=>`<button class="sec" type="button" ${st.w?"disabled":""} onclick="pickSort(${n})">${n}</button>`).join("");
 
-  // 8. Mem
   const mg=roomData.memGame||{seq:["red","blue"]};
-  g("memStatus").textContent=mg.w?`كسب الذاكرة: ${mg.w} 🎉`:`التسلسل: ${(mg.seq||[]).join(" → ")}`;
+  g("memStatus").textContent=mg.w?`كسب الذاكرة: ${mg.w} 🎉`:`كرر التسلسل (${memPick.length}/${(mg.seq||[]).length})`;
+  g("memSeq").innerHTML=(mg.seq||[]).map((c,i)=>`<span class="chip">${i+1}. ${COLOR_AR[c]||c}</span>`).join("");
 
-  // 9. Dice
   const dc=roomData.dice||{rolls:{}};
   const rEntries=Object.entries(dc.rolls||{});
   g("diceStatus").textContent=rEntries.length?rEntries.map(([id,v])=>`${roomData.players?.[id]?.name||id}: 🎲${v}`).join(" | "):"ارمِ النرد";
 
-  // 10. Ask
   const ak=roomData.askGame||{q:ASK_BANK[0].q,votes:{}};
   g("askQ").textContent=ak.q;
   const vList=Object.values(ak.votes||{});
   g("askStatus").textContent=`أ: ${vList.filter(x=>x==="A").length} | ب: ${vList.filter(x=>x==="B").length}`;
 
-  // Typing & Chat
   const typers=Object.entries(roomData.typing||{}).filter(([id,t])=>id!==uid&&t&&Date.now()-t<3500);
   g("typingTxt").textContent=typers.length?"الطرف التاني يكتب الآن...":"";
   const msgs=Object.values(roomData.chat||{}).sort((a,b)=>(a.ts||0)-(b.ts||0));
@@ -365,7 +416,6 @@ function render(d){
   g("chat").scrollTop=1e9;
 }
 
-// Actions
 async function playXO(i){
   if(!room||sending)return; sending=true;
   try{
@@ -425,24 +475,29 @@ window.pickGuess=async n=>{
 };
 g("tapStart").onclick=async()=>{
   if(!room)return;
-  await put("/tap",{counts:{},done:false,roundId:Date.now()});
+  const roundId=Date.now();
+  await put("/tap",{counts:{},done:false,roundId,endsAt:roundId+5000});
+  clearInterval(tapInterval);
+  tapInterval=setInterval(()=>render(roomData),400);
   setTimeout(async()=>{
-    const f=await getRoom()||{}; const entries=Object.entries(f.tap?.counts||{}).sort((a,b)=>b[1]-a[1]);
+    clearInterval(tapInterval);
+    const f=await getRoom()||{};
+    if(f.tap?.roundId!==roundId)return;
+    const entries=Object.entries(f.tap?.counts||{}).sort((a,b)=>b[1]-a[1]);
     await patch("/tap",{done:true});
-    if(entries[0])await addGamePoint("tap",entries[0][0],"سرعة");
+    const rk=`tap_${roundId}`;
+    if(entries[0]&&!f.scoredRounds?.[rk]){
+      await patch("/scoredRounds",{[rk]:entries[0][0]});
+      await addGamePoint("tap",entries[0][0],"سرعة");
+    }
     await loop();
-  },5000);
+  },5100);
   await loop();
 };
 g("tapHit").onclick=async()=>{
-  if(!room)return; const f=await getRoom()||{}; if(f.tap?.done)return;
+  if(!room)return; const f=await getRoom()||{}; if(f.tap?.done||!f.tap?.endsAt||Date.now()>f.tap.endsAt)return;
   const cur=(f.tap?.counts?.[uid]||0)+1;
   await patch("/tap/counts",{[uid]:cur}); beep(520,40); await loop();
-};
-g("sortNew").onclick=async()=>{
-  sortPick=[];
-  const nums=[1,2,3,4,5,6,7,8,9].sort(()=>Math.random()-.5).slice(0,4);
-  await put("/sortGame",{nums,w:""}); await loop();
 };
 window.pickSort=async n=>{
   const f=await getRoom()||{}; const st=f.sortGame; if(!st||st.w)return;
@@ -450,50 +505,64 @@ window.pickSort=async n=>{
   const expected=[...st.nums].sort((a,b)=>a-b);
   if(sortPick[sortPick.length-1]!==expected[sortPick.length-1]){sortPick=[];g("sortStatus").textContent="غلط! ابدأ من الأصغر";return;}
   if(sortPick.length===expected.length){sortPick=[];await patch("/sortGame",{...st,w:name});await addGamePoint("sort",uid,"ترتيب");await loop();}
-};
-g("memNew").onclick=async()=>{
-  memPick=[];
-  const seq=Array.from({length:3},()=>COLORS[Math.floor(Math.random()*4)]);
-  await put("/memGame",{seq,w:""}); await loop();
+  else render(f);
 };
 window.pickMem=async c=>{
   const f=await getRoom()||{}; const mg=f.memGame; if(!mg||mg.w)return;
   memPick.push(c);
   if(memPick[memPick.length-1]!==mg.seq[memPick.length-1]){memPick=[];g("memStatus").textContent="غلط! أعد المحاولة";return;}
   if(memPick.length===mg.seq.length){memPick=[];await patch("/memGame",{...mg,w:name});await addGamePoint("mem",uid,"ذاكرة");await loop();}
+  else render(f);
 };
 g("diceRoll").onclick=async()=>{
-  if(!room)return; const val=Math.floor(Math.random()*6)+1;
+  if(!room)return;
+  const f0=await getRoom()||{};
+  const roundId=f0.dice?.roundId||1;
+  const val=Math.floor(Math.random()*6)+1;
   await patch("/dice/rolls",{[uid]:val});
-  const f=await getRoom()||{}; const entries=Object.entries(f.dice?.rolls||{});
-  if(entries.length>=2&&!f.dice?.scored){
+  const f=await getRoom()||{};
+  const entries=Object.entries(f.dice?.rolls||{});
+  const rk=`dice_${roundId}`;
+  if(entries.length>=2&&!f.scoredRounds?.[rk]){
     entries.sort((a,b)=>b[1]-a[1]);
     if(entries[0][1]!==entries[1][1]){
-      await patch("/dice",{scored:true});
+      await patch("/scoredRounds",{[rk]:entries[0][0]});
       await addGamePoint("dice",entries[0][0],"نرد");
     }
   }
   await loop();
 };
-g("diceReset").onclick=async()=>{if(room){await put("/dice",{rolls:{},scored:false});await loop();}};
-g("askNew").onclick=async()=>{
-  const item=ASK_BANK[Math.floor(Math.random()*ASK_BANK.length)];
-  await put("/askGame",{q:item.q,votes:{}}); await loop();
-};
 window.voteAsk=async ch=>{
-  if(!room)return; await patch("/askGame/votes",{[uid]:ch});
-  await addGamePoint("ask",uid,"أسئلة"); await loop();
+  if(!room)return;
+  const f0=await getRoom()||{};
+  const roundId=f0.askGame?.roundId||1;
+  await patch("/askGame/votes",{[uid]:ch});
+  const f=await getRoom()||{};
+  const votes=Object.entries(f.askGame?.votes||{});
+  const rk=`ask_${roundId}`;
+  if(votes.length>=2&&votes[0][1]===votes[1][1]&&!f.scoredRounds?.[rk]){
+    await patch("/scoredRounds",{[rk]:"match"});
+    await addGamePoint("ask",uid,"توافق");
+  }
+  await loop();
 };
 
-// Tabs & Room
-document.querySelectorAll(".tabs button").forEach(btn=>{
-  btn.onclick=()=>{
-    const t=btn.dataset.tab;
-    document.querySelectorAll(".tabs button").forEach(b=>{b.classList.remove("active");b.classList.add("sec");});
-    btn.classList.add("active"); btn.classList.remove("sec");
-    GAMES.forEach(([k])=>g("g_"+k).classList.toggle("hide",k!==t));
-  };
-});
+g("restartCurrent").onclick=async()=>{
+  if(!room)return;
+  const f=await getRoom()||{};
+  if(activeGame==="xo")await put("/xo",{board:Array(9).fill(""),turn:"X",winner:null,roundId:(f.xo?.roundId||1)+1});
+  if(activeGame==="rps")await put("/rps",{roundId:(f.rps?.roundId||1)+1,picks:{}});
+  if(activeGame==="math"){const a=Math.floor(Math.random()*9)+1,b=Math.floor(Math.random()*9)+1,s=a+b;await put("/round",{t:`${a} + ${b} = ?`,a:s,o:[s,s+1,Math.max(1,s-1)].sort(()=>Math.random()-.5),w:""});}
+  if(activeGame==="tf"){const it=TF_BANK[Math.floor(Math.random()*TF_BANK.length)];await put("/tf",{q:it.q,a:it.a,w:""});}
+  if(activeGame==="guess")await put("/guessGrid",{secret:Math.floor(Math.random()*10)+1,w:""});
+  if(activeGame==="tap")await put("/tap",{counts:{},done:false,roundId:Date.now(),endsAt:0});
+  if(activeGame==="sort"){sortPick=[];await put("/sortGame",{nums:[1,2,3,4,5,6,7,8,9].sort(()=>Math.random()-.5).slice(0,4),w:""});}
+  if(activeGame==="mem"){memPick=[];await put("/memGame",{seq:Array.from({length:3},()=>COLORS[Math.floor(Math.random()*4)]),w:""});}
+  if(activeGame==="dice")await put("/dice",{roundId:(f.dice?.roundId||1)+1,rolls:{}});
+  if(activeGame==="ask"){const it=ASK_BANK[Math.floor(Math.random()*ASK_BANK.length)];await put("/askGame",{roundId:(f.askGame?.roundId||1)+1,q:it.q,votes:{}});}
+  await loop();
+};
+
 async function loop(){
   if(!room)return;
   try{const d=await getRoom();g("st").textContent="متصل لايف";g("st").classList.add("ok");render(d);}
@@ -503,6 +572,7 @@ g("join").onclick=async()=>{
   name=g("name").value.trim(); avatar=g("avatar").value; room=g("room").value.trim();
   if(!name||!room)return alert("اكتب الاسم وكود الغرفة");
   g("panel").classList.remove("hide");
+  buildTabs();
   const f=await getRoom()||{}; const ex=f.players?.[uid];
   await patch(`/players/${uid}`,{name,avatar,joinedAt:ex?.joinedAt||Date.now(),lastSeen:Date.now()});
   await loop(); clearInterval(timer); timer=setInterval(loop,1600);
@@ -512,19 +582,18 @@ g("copyLink").onclick=()=>{
   navigator.clipboard?.writeText(`${location.origin}${location.pathname}?room=${encodeURIComponent(code)}`);
   alert("تم نسخ رابط الدعوة");
 };
-g("xoRestart").onclick=async()=>{if(!room)return;const f=await getRoom()||{};await put("/xo",{board:Array(9).fill(""),turn:"X",winner:null,roundId:(f.xo?.roundId||1)+1});await loop();};
-g("rpsReset").onclick=async()=>{if(!room)return;const f=await getRoom()||{};await put("/rps",{roundId:(f.rps?.roundId||1)+1,picks:{}});await loop();};
-g("rnd").onclick=async()=>{const a=Math.floor(Math.random()*9)+1,b=Math.floor(Math.random()*9)+1,s=a+b;await put("/round",{t:`${a} + ${b} = ?`,a:s,o:[s,s+1,Math.max(1,s-1)].sort(()=>Math.random()-.5),w:""});await loop();};
-g("tfNew").onclick=async()=>{const it=TF_BANK[Math.floor(Math.random()*TF_BANK.length)];await put("/tf",{q:it.q,a:it.a,w:""});await loop();};
-g("guessNew").onclick=async()=>{await put("/guessGrid",{secret:Math.floor(Math.random()*10)+1,w:""});await loop();};
 g("resetAll").onclick=async()=>{
   if(!room)return;
+  sortPick=[]; memPick=[];
   await put("/gameScores",{}); await put("/scoredRounds",{});
   await put("/xo",{board:Array(9).fill(""),turn:"X",winner:null,roundId:1});
   await put("/rps",{roundId:1,picks:{}}); await put("/round",null); await put("/tf",null);
   await put("/guessGrid",{secret:Math.floor(Math.random()*10)+1,w:""});
-  await put("/tap",{counts:{},done:false}); await put("/sortGame",{nums:[7,2,9,4],w:""});
-  await put("/memGame",{seq:["red","blue"],w:""}); await put("/dice",{rolls:{},scored:false});
+  await put("/tap",{counts:{},done:false,roundId:1,endsAt:0});
+  await put("/sortGame",{nums:[7,2,9,4],w:""});
+  await put("/memGame",{seq:["red","blue"],w:""});
+  await put("/dice",{roundId:1,rolls:{}});
+  await put("/askGame",{roundId:1,q:ASK_BANK[0].q,votes:{}});
   await patch("/",{lastWinner:"—"}); await loop();
 };
 async function sendMsg(custom){
@@ -542,6 +611,7 @@ g("msg").onkeydown=e=>{
 };
 const params=new URLSearchParams(location.search);
 if(params.get("room"))g("room").value=params.get("room");
+buildTabs();
 </script>
 </body>
 </html>

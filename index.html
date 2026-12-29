@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>بسملة — أونلاين + XO</title>
   <style>
-    :root{--bg:#12131a;--card:#1d202b;--card2:#272c3b;--acc:#ff4d79;--acc2:#7c5cff;--ok:#27c98a;--txt:#f5f7fb;--mut:#9aa3b8}
+    :root{--bg:#12131a;--card:#1d202b;--card2:#272c3b;--acc:#ff4d79;--acc2:#7c5cff;--ok:#27c98a;--txt:#f5f7fb}
     *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
     body{margin:0;background:radial-gradient(circle at top,#241c38 0%,var(--bg) 55%);color:var(--txt);padding:14px}
     .box{max-width:520px;margin:auto;background:var(--card);padding:16px;border-radius:16px;border:1px solid rgba(255,255,255,.08)}
@@ -16,7 +16,6 @@
     input{background:var(--card2);color:var(--txt)}
     button{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-weight:700;cursor:pointer}
     button.sec{background:var(--card2);color:var(--txt);border:1px solid rgba(255,255,255,.1)}
-    button:disabled{opacity:.55;cursor:not-allowed}
     .row{display:flex;gap:8px}
     .row>*{flex:1}
     .tabs{display:flex;gap:8px;margin:10px 0}
@@ -42,7 +41,7 @@
 
   <div class="row">
     <input id="name" placeholder="اسمك (زياد / بسملة)">
-    <input id="room" placeholder="كود الغرفة (مثلاً 777)">
+    <input id="room" placeholder="كود الغرفة (مثلاً 888)">
   </div>
   <div class="row">
     <button id="join">دخول الغرفة</button>
@@ -61,7 +60,7 @@
     </div>
 
     <div id="xoBox">
-      <div class="status" id="xoStatus">ادخل الغرفة لبدء XO</div>
+      <div class="status" id="xoStatus">دور X</div>
       <div class="xo-board" id="board"></div>
       <button id="xoRestart" class="sec" type="button">دور XO جديد</button>
     </div>
@@ -86,7 +85,7 @@ const DB="https://basmala-56380-default-rtdb.firebaseio.com";
 const uid=localStorage.getItem("b_uid")||("u_"+Math.random().toString(36).slice(2,8));
 localStorage.setItem("b_uid",uid);
 
-let room="",name="",ans=null,roomData=null,timer=null,busy=false;
+let room="",name="",roomData=null,timer=null,sending=false;
 const g=id=>document.getElementById(id);
 const url=p=>`${DB}/rooms/${encodeURIComponent(room)}${p}.json`;
 
@@ -116,42 +115,22 @@ function esc(s){
   return String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 }
 
-function getPlayersList(d){
-  const entries=Object.entries(d?.players||{});
-  entries.sort((a,b)=>(a[1]?.joinedAt||0)-(b[1]?.joinedAt||0));
-  return entries;
-}
-
-function getMySymbol(d){
-  const list=getPlayersList(d);
-  const idx=list.findIndex(([id])=>id===uid);
-  if(idx===0)return "X";
-  if(idx===1)return "O";
-  return null;
-}
-
 function render(d){
   roomData=d||{};
-  const list=getPlayersList(roomData);
-  const p1=list[0]?.[1]||{name:"لاعب 1",score:0};
-  const p2=list[1]?.[1]||{name:"في الانتظار",score:0};
+  const players=Object.entries(roomData.players||{}).sort((a,b)=>(a[1]?.joinedAt||0)-(b[1]?.joinedAt||0));
+  const p1=players[0]?.[1]||{name:"لاعب 1",score:0};
+  const p2=players[1]?.[1]||{name:"في الانتظار",score:0};
   g("n1").textContent=`${p1.name} (X)`;
   g("s1").textContent=p1.score||0;
   g("n2").textContent=`${p2.name} (O)`;
   g("s2").textContent=p2.score||0;
 
-  const mySym=getMySymbol(roomData);
-  const xo=roomData.xo||{board:Array(9).fill(""),turn:"X",winner:null,roundId:0};
-  const board=Array.isArray(xo.board)?xo.board:Array(9).fill("");
-  const turn=xo.turn||"X";
+  const xo=roomData.xo||{board:Array(9).fill(""),turn:"X",winner:null,roundId:1};
+  const board=Array.from({length:9},(_,i)=>xo.board?.[i]||"");
+  const turn=xo.turn==="O"?"O":"X";
   const win=xo.winner||checkWinner(board);
 
-  let statusTxt="";
-  if(win==="draw")statusTxt="تعادل! دوس دور XO جديد";
-  else if(win)statusTxt=`كسب ${win} 🎉`;
-  else if(!mySym)statusTxt=`الدور على: ${turn}`;
-  else statusTxt=turn===mySym?`دورك أنت (${mySym})`:`في انتظار ${turn}... (أنت ${mySym})`;
-  g("xoStatus").textContent=statusTxt;
+  g("xoStatus").textContent=win==="draw"?"تعادل! دوس دور XO جديد":win?`كسب ${win} 🎉`:`الدور على: ${turn}`;
 
   const boardEl=g("board");
   boardEl.innerHTML="";
@@ -160,14 +139,12 @@ function render(d){
     btn.type="button";
     btn.className=`cell ${val==="X"?"x":val==="O"?"o":""}`;
     btn.textContent=val;
-    btn.disabled=Boolean(win||val||!mySym||turn!==mySym||busy);
     btn.onclick=()=>playXO(i);
     boardEl.appendChild(btn);
   });
 
   if(roomData.round){
     g("q").textContent=roomData.round.t;
-    ans=roomData.round.a;
     const locked=Boolean(roomData.round.w);
     g("opts").innerHTML=(roomData.round.o||[]).map(x=>`<button type="button" ${locked?"disabled":""} onclick="pickMath(${x})">${x}</button>`).join("");
     g("mathStatus").textContent=roomData.round.w?`كسب الجولة: ${roomData.round.w} 🎉`:"";
@@ -183,44 +160,49 @@ function render(d){
 }
 
 async function playXO(i){
-  if(!room||busy)return;
-  busy=true;
+  if(!room||sending)return;
+  sending=true;
   try{
     const fresh=await getRoom()||{};
-    const mySym=getMySymbol(fresh);
-    if(!mySym)return;
     const xo=fresh.xo||{board:Array(9).fill(""),turn:"X",winner:null,roundId:1};
-    const board=Array.isArray(xo.board)?[...xo.board]:Array(9).fill("");
-    const turn=xo.turn||"X";
+    const board=Array.from({length:9},(_,idx)=>xo.board?.[idx]||"");
     const win=xo.winner||checkWinner(board);
-    if(win||board[i]||turn!==mySym)return;
+    if(win||board[i])return;
 
-    board[i]=mySym;
+    const mark=xo.turn==="O"?"O":"X";
+    board[i]=mark;
     const res=checkWinner(board);
-    const nextTurn=mySym==="X"?"O":"X";
+    const nextTurn=mark==="X"?"O":"X";
+
+    // تحديث فوري محلي عشان الإحساس يبقى سريع
+    roomData={...fresh,xo:{...xo,board,turn:nextTurn,winner:res}};
+    render(roomData);
+
     await patch("/xo",{board,turn:nextTurn,winner:res,roundId:xo.roundId||1});
 
     if(res==="X"||res==="O"){
-      const list=getPlayersList(fresh);
-      const winnerEntry=list.find(([,p])=>p?.sym===res)||list.find((_,idx)=>(res==="X"?idx===0:idx===1));
-      if(winnerEntry){
-        const [wid,wdata]=winnerEntry;
-        const roundKey=`xo_${xo.roundId||1}`;
-        if(!fresh.scoredRounds?.[roundKey]){
-          await patch(`/scoredRounds`,{[roundKey]:wid});
+      const roundKey=`xo_${xo.roundId||1}`;
+      if(!fresh.scoredRounds?.[roundKey]){
+        const players=Object.entries(fresh.players||{}).sort((a,b)=>(a[1]?.joinedAt||0)-(b[1]?.joinedAt||0));
+        const winnerEntry=res==="X"?players[0]:players[1];
+        if(winnerEntry){
+          const [wid,wdata]=winnerEntry;
+          await patch("/scoredRounds",{[roundKey]:wid});
           await patch(`/players/${wid}`,{score:(wdata.score||0)+1,lastSeen:Date.now()});
         }
       }
     }
     await loop();
+  }catch(e){
+    g("xoStatus").textContent="خطأ في الحفظ: "+e.message;
   }finally{
-    busy=false;
+    sending=false;
   }
 }
 
 window.pickMath=async x=>{
-  if(!room||busy)return;
-  busy=true;
+  if(!room||sending)return;
+  sending=true;
   try{
     const fresh=await getRoom()||{};
     const r=fresh.round;
@@ -234,7 +216,7 @@ window.pickMath=async x=>{
       g("mathStatus").textContent="غلط! جرّب تاني";
     }
   }finally{
-    busy=false;
+    sending=false;
   }
 };
 
@@ -271,11 +253,8 @@ g("join").onclick=async()=>{
   g("panel").classList.remove("hide");
   const fresh=await getRoom()||{};
   const existing=fresh.players?.[uid];
-  const count=Object.keys(fresh.players||{}).length;
-  const sym=existing?.sym||(count===0?"X":"O");
   await patch(`/players/${uid}`,{
     name,
-    sym,
     score:existing?.score||0,
     joinedAt:existing?.joinedAt||Date.now(),
     lastSeen:Date.now()

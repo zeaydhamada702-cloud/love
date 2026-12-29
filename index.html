@@ -1,129 +1,426 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بسملة — لعبة أونلاين</title>
-  <style>
-    :root {
-      --bg: #0f1117;
-      --card: #191d28;
-      --card-2: #222736;
-      --accent: #ff4d79;
-      --accent-2: #7c5cff;
-      --text: #f3f5fa;
-      --muted: #9aa3b8;
-      --ok: #27c98a;
-      --border: rgba(255, 255, 255, 0.09);
+  <script>
+    const DB_URL = "https://basmala-56380-default-rtdb.firebaseio.com";
+
+    const state = {
+      room: "",
+      name: "",
+      uid: localStorage.getItem("basmala_uid") || ("u_" + Math.random().toString(36).slice(2, 9)),
+      pollTimer: null,
+      roomData: null,
+      lastAnsweredRound: null
+    };
+    localStorage.setItem("basmala_uid", state.uid);
+
+    const el = (id) => document.getElementById(id);
+
+    function roomUrl(path = "") {
+      const clean = path ? `/${path}` : "";
+      return `${DB_URL}/rooms/${encodeURIComponent(state.room)}${clean}.json`;
     }
 
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: radial-gradient(circle at top, #1f1933 0%, var(--bg) 55%);
-      color: var(--text);
-      padding: 14px;
-      display: flex;
-      justify-content: center;
+    async function dbGet(path = "") {
+      const res = await fetch(roomUrl(path), { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
     }
 
-    .app { width: 100%; max-width: 540px; display: flex; flex-direction: column; gap: 12px; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    async function dbPatch(path, data) {
+      const res = await fetch(roomUrl(path), {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
     }
 
-    h1 { margin: 0 0 4px; font-size: 22px; display: flex; align-items: center; justify-content: space-between; }
-    .badge {
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(255, 77, 121, 0.16);
-      color: #ff8aa8;
-      border: 1px solid rgba(255, 77, 121, 0.35);
+    async function dbPost(path, data) {
+      const res = await fetch(roomUrl(path), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
     }
-    .badge.live { background: rgba(39, 201, 138, 0.16); color: var(--ok); border-color: rgba(39, 201, 138, 0.35); }
-    .muted { color: var(--muted); font-size: 13px; margin: 0; }
 
-    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    input, button {
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      padding: 11px 12px;
-      font-size: 15px;
-      outline: none;
+    function makeQuestion() {
+      const a = Math.floor(Math.random() * 12) + 2;
+      const b = Math.floor(Math.random() * 12) + 2;
+      const ans = a + b;
+      const opts = new Set([ans]);
+      while (opts.size < 3) {
+        const delta = Math.floor(Math.random() * 7) - 3;
+        opts.add(Math.max(1, ans + delta));
+      }
+      return {
+        id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        text: `${a} + ${b} = ?`,
+        ans,
+        options: Array.from(opts).sort(() => Math.random() - 0.5),
+        winner: null
+      };
     }
-    input {
-      background: var(--card-2);
-      color: var(--text);
-      flex: 1;
-      min-width: 120px;
+
+    function renderRoom(data) {
+      state.roomData = data || {};
+      const players = Object.entries(state.roomData.players || {});
+      const p1 = players[0]?.[1] || { name: "لاعب 1", score: 0 };
+      const p2 = players[1]?.[1] || { name: "في انتظار اللاعب 2", score: 0 };
+
+      el("p1Label").textContent = p1.name;
+      el("p1Score").textContent = p1.score || 0;
+      el("p2Label").textContent = p2.name;
+      el("p2Score").textContent = p2.score || 0;
+
+      const round = state.roomData.round;
+      const choicesBox = el("choicesBox");
+      choicesBox.innerHTML = "";
+
+      if (round && Array.isArray(round.options)) {
+        el("questionText").textContent = round.text;
+        round.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.className = "choice";
+          btn.textContent = opt;
+          btn.disabled = Boolean(round.winner);
+          btn.onclick = () => answerRound(opt);
+          choicesBox.appendChild(btn);
+        });
+        el("statusText").textContent = round.winner
+          ? `كسب الجولة: ${round.winnerName} 🎉`
+          : "أسرع واحد يجاوب صح ياخد نقطة!";
+      } else {
+        el("questionText").textContent = "اضغط جولة جديدة";
+        el("statusText").textContent = "";
+      }
+
+      const chatList = el("chatList");
+      const messages = Object.values(state.roomData.chat || {}).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+      chatList.innerHTML = "";
+      messages.forEach((m) => {
+        const div = document.createElement("div");
+        div.className = `msg ${m.uid === state.uid ? "me" : "other"}`;
+        div.innerHTML = `<small>${escapeHtml(m.name || "مجهول")}</small>${escapeHtml(m.text || "")}`;
+        chatList.appendChild(div);
+      });
+      chatList.scrollTop = chatList.scrollHeight;
     }
-    button {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff;
-      font-weight: 700;
-      cursor: pointer;
-      border: none;
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (s) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
     }
-    button.secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
-    button:active { transform: scale(0.98); }
 
-    .scores { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-    .score-box { background: var(--card-2); border-radius: 12px; padding: 10px; text-align: center; }
-    .score-num { font-size: 26px; font-weight: 800; color: #fff; }
+    async function answerRound(choice) {
+      const round = state.roomData?.round;
+      if (!round || round.winner || state.lastAnsweredRound === round.id) return;
+      state.lastAnsweredRound = round.id;
 
-    .game-box { text-align: center; }
-    .target { font-size: 30px; font-weight: 800; margin: 8px 0; color: #ffd166; }
-    .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-    .choice { background: var(--card-2); color: var(--text); border: 1px solid var(--border); padding: 14px 8px; font-size: 18px; }
-    .status { min-height: 22px; margin-top: 8px; font-size: 14px; color: var(--ok); }
+      if (Number(choice) !== Number(round.ans)) {
+        el("statusText").textContent = "غلط! جرّب تاني بسرعة";
+        state.lastAnsweredRound = null;
+        return;
+      }
 
-    .chat-list {
-      height: 220px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      background: var(--card-2);
-      border-radius: 12px;
-      padding: 10px;
+      const myScore = (state.roomData?.players?.[state.uid]?.score || 0) + 1;
+      await dbPatch(`players/${state.uid}`, { name: state.name, score: myScore });
+      await dbPatch("round", { winner: state.uid, winnerName: state.name });
     }
-    .msg { padding: 8px 11px; border-radius: 12px; max-width: 82%; font-size: 14px; word-break: break-word; }
-    .msg.me { align-self: flex-start; background: rgba(124, 92, 255, 0.28); border: 1px solid rgba(124, 92, 255, 0.45); }
-    .msg.other { align-self: flex-end; background: rgba(255, 77, 121, 0.22); border: 1px solid rgba(255, 77, 121, 0.4); }
-    .msg small { display: block; opacity: 0.75; font-size: 11px; margin-bottom: 2px; }
-    .hidden { display: none; }
-  </style>
-</head>
-<body>
-  <div class="app">
-    <div class="card">
-      <h1>
-        <span>لعبة بسملة</span>
-        <span id="connBadge" class="badge">غير متصل</span>
-      </h1>
-      <p class="muted">ادخلوا نفس كود الغرفة من الموبايلين عشان تلعبوا وتتكلموا لايف.</p>
 
-      <div class="row">
-        <input id="playerName" placeholder="اسمك (مثلاً: زياد / بسملة)" maxlength="20" />
-        <input id="roomCode" placeholder="كود الغرفة (مثلاً: 777)" maxlength="20" />
-      </div>
-      <div class="row">
-        <button id="joinBtn" style="flex:1">دخول الغرفة</button>
-        <button id="resetBtn" class="secondary">تصفير النتيجة</button>
-      </div>
-    </div>
+    function startPolling() {
+      if (state.pollTimer) clearInterval(state.pollTimer);
+      const tick = async () => {
+        try {
+          const fresh = await dbGet();
+          renderRoom(fresh);
+          el("connBadge").textContent = "متصل لايف";
+          el("connBadge").classList.add("live");
+        } catch (e) {
+          el("connBadge").textContent = "إعادة محاولة";
+        }
+      };
+      tick();
+      state.pollTimer = setInterval(tick, 1800);
+    }
 
-    <div id="gameSection" class="card hidden">
-      <div class="scores">
-        <div class="score-box">
-          <div class="muted" id="p1Label">لاعب 1</div>
-          <div class="score-num" id="p1Score">0</div>
-        </div>
-        <div class="score-box">
-          <div
+    el("joinBtn").onclick = async () => {
+      const name = el("playerName").value.trim();
+      const room = el("roomCode").value.trim();
+      if (!name || !room) {
+        alert("اكتب اسمك وكود الغرفة الأول.");
+        return;
+      }
+
+      el("joinBtn").disabled = true;
+      el("connBadge").textContent = "جاري الدخول...";
+
+      try {
+        state.name = name;
+        state.room = room;
+
+        const existing = await dbGet(`players/${state.uid}`).catch(() => null);
+        await dbPatch(`players/${state.uid}`, {
+          name: state.name,
+          score: existing?.score || 0,
+          lastSeen: Date.now()
+        });
+
+        el("gameSection").classList.remove("hidden");
+        el("chatSection").classList.remove("hidden");
+        el("connBadge").textContent = "متصل لايف";
+        el("connBadge").classList.add("live");
+
+        startPolling();
+      } catch (err) {
+        el("connBadge").textContent = "خطأ اتصال";
+        alert("تعذر الاتصال بقاعدة البيانات: " + err.message);
+      } finally {
+        el("joinBtn").disabled = false;
+      }
+    };
+
+    el("newRoundBtn").onclick = async () => {
+      if (!state.room) return;
+      state.lastAnsweredRound = null;
+      await dbPatch("round", makeQuestion());
+    };
+
+    el("resetBtn").onclick = async () => {
+      if (!state.room) return;
+      const players = state.roomData?.players || {};
+      const updates = {};
+      Object.keys(players).forEach((uid) => {
+        updates[uid] = { ...players[uid], score: 0 };
+      });
+      await dbPatch("players", updates);
+      await dbPatch("round", null);
+    };
+
+    async function sendChat() {
+      const text = el("chatInput").value.trim();
+      if (!text || !state.room) return;
+      el("chatInput").value = "";
+      await dbPost("chat", {
+        uid: state.uid,
+        name: state.name,
+        text,
+        ts: Date.now()
+      });
+    }
+
+    el("sendChatBtn").onclick = sendChat;
+    el("chatInput").onkeydown = (e) => { if (e.key === "Enter") sendChat(); };
+  </script>
+  <script>
+    const DB_URL = "https://basmala-56380-default-rtdb.firebaseio.com";
+
+    const state = {
+      room: "",
+      name: "",
+      uid: localStorage.getItem("basmala_uid") || ("u_" + Math.random().toString(36).slice(2, 9)),
+      pollTimer: null,
+      roomData: null,
+      lastAnsweredRound: null
+    };
+    localStorage.setItem("basmala_uid", state.uid);
+
+    const el = (id) => document.getElementById(id);
+
+    function roomUrl(path = "") {
+      const clean = path ? `/${path}` : "";
+      return `${DB_URL}/rooms/${encodeURIComponent(state.room)}${clean}.json`;
+    }
+
+    async function dbGet(path = "") {
+      const res = await fetch(roomUrl(path), { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }
+
+    async function dbPatch(path, data) {
+      const res = await fetch(roomUrl(path), {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+    }
+
+    async function dbPost(path, data) {
+      const res = await fetch(roomUrl(path), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+    }
+
+    function makeQuestion() {
+      const a = Math.floor(Math.random() * 12) + 2;
+      const b = Math.floor(Math.random() * 12) + 2;
+      const ans = a + b;
+      const opts = new Set([ans]);
+      while (opts.size < 3) {
+        const delta = Math.floor(Math.random() * 7) - 3;
+        opts.add(Math.max(1, ans + delta));
+      }
+      return {
+        id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        text: `${a} + ${b} = ?`,
+        ans,
+        options: Array.from(opts).sort(() => Math.random() - 0.5),
+        winner: null
+      };
+    }
+
+    function renderRoom(data) {
+      state.roomData = data || {};
+      const players = Object.entries(state.roomData.players || {});
+      const p1 = players[0]?.[1] || { name: "لاعب 1", score: 0 };
+      const p2 = players[1]?.[1] || { name: "في انتظار اللاعب 2", score: 0 };
+
+      el("p1Label").textContent = p1.name;
+      el("p1Score").textContent = p1.score || 0;
+      el("p2Label").textContent = p2.name;
+      el("p2Score").textContent = p2.score || 0;
+
+      const round = state.roomData.round;
+      const choicesBox = el("choicesBox");
+      choicesBox.innerHTML = "";
+
+      if (round && Array.isArray(round.options)) {
+        el("questionText").textContent = round.text;
+        round.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.className = "choice";
+          btn.textContent = opt;
+          btn.disabled = Boolean(round.winner);
+          btn.onclick = () => answerRound(opt);
+          choicesBox.appendChild(btn);
+        });
+        el("statusText").textContent = round.winner
+          ? `كسب الجولة: ${round.winnerName} 🎉`
+          : "أسرع واحد يجاوب صح ياخد نقطة!";
+      } else {
+        el("questionText").textContent = "اضغط جولة جديدة";
+        el("statusText").textContent = "";
+      }
+
+      const chatList = el("chatList");
+      const messages = Object.values(state.roomData.chat || {}).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+      chatList.innerHTML = "";
+      messages.forEach((m) => {
+        const div = document.createElement("div");
+        div.className = `msg ${m.uid === state.uid ? "me" : "other"}`;
+        div.innerHTML = `<small>${escapeHtml(m.name || "مجهول")}</small>${escapeHtml(m.text || "")}`;
+        chatList.appendChild(div);
+      });
+      chatList.scrollTop = chatList.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (s) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    async function answerRound(choice) {
+      const round = state.roomData?.round;
+      if (!round || round.winner || state.lastAnsweredRound === round.id) return;
+      state.lastAnsweredRound = round.id;
+
+      if (Number(choice) !== Number(round.ans)) {
+        el("statusText").textContent = "غلط! جرّب تاني بسرعة";
+        state.lastAnsweredRound = null;
+        return;
+      }
+
+      const myScore = (state.roomData?.players?.[state.uid]?.score || 0) + 1;
+      await dbPatch(`players/${state.uid}`, { name: state.name, score: myScore });
+      await dbPatch("round", { winner: state.uid, winnerName: state.name });
+    }
+
+    function startPolling() {
+      if (state.pollTimer) clearInterval(state.pollTimer);
+      const tick = async () => {
+        try {
+          const fresh = await dbGet();
+          renderRoom(fresh);
+          el("connBadge").textContent = "متصل لايف";
+          el("connBadge").classList.add("live");
+        } catch (e) {
+          el("connBadge").textContent = "إعادة محاولة";
+        }
+      };
+      tick();
+      state.pollTimer = setInterval(tick, 1800);
+    }
+
+    el("joinBtn").onclick = async () => {
+      const name = el("playerName").value.trim();
+      const room = el("roomCode").value.trim();
+      if (!name || !room) {
+        alert("اكتب اسمك وكود الغرفة الأول.");
+        return;
+      }
+
+      el("joinBtn").disabled = true;
+      el("connBadge").textContent = "جاري الدخول...";
+
+      try {
+        state.name = name;
+        state.room = room;
+
+        const existing = await dbGet(`players/${state.uid}`).catch(() => null);
+        await dbPatch(`players/${state.uid}`, {
+          name: state.name,
+          score: existing?.score || 0,
+          lastSeen: Date.now()
+        });
+
+        el("gameSection").classList.remove("hidden");
+        el("chatSection").classList.remove("hidden");
+        el("connBadge").textContent = "متصل لايف";
+        el("connBadge").classList.add("live");
+
+        startPolling();
+      } catch (err) {
+        el("connBadge").textContent = "خطأ اتصال";
+        alert("تعذر الاتصال بقاعدة البيانات: " + err.message);
+      } finally {
+        el("joinBtn").disabled = false;
+      }
+    };
+
+    el("newRoundBtn").onclick = async () => {
+      if (!state.room) return;
+      state.lastAnsweredRound = null;
+      await dbPatch("round", makeQuestion());
+    };
+
+    el("resetBtn").onclick = async () => {
+      if (!state.room) return;
+      const players = state.roomData?.players || {};
+      const updates = {};
+      Object.keys(players).forEach((uid) => {
+        updates[uid] = { ...players[uid], score: 0 };
+      });
+      await dbPatch("players", updates);
+      await dbPatch("round", null);
+    };
+
+    async function sendChat() {
+      const text = el("chatInput").value.trim();
+      if (!text || !state.room) return;
+      el("chatInput").value = "";
+      await dbPost("chat", {
+        uid: state.uid,
+        name: state.name,
+        text,
+        ts: Date.now()
+      });
+    }
+
+    el("sendChatBtn").onclick = sendChat;
+    el("chatInput").onkeydown = (e) => { if (e.key === "Enter") sendChat(); };
+  </script>
